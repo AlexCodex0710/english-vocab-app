@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>高一英文單字學習 App</title>
+  <style>
+    :root{
+      --bg:#f7f8fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --primary:#2563eb;
+      --primary2:#1d4ed8;
+      --good:#16a34a;
+      --warn:#f59e0b;
+      --bad:#dc2626;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.6;
+    }
+    header{
+      background:linear-gradient(135deg,#1d4ed8,#60a5fa);
+      color:#fff;
+      padding:28px 18px;
+      text-align:center;
+    }
+    header h1{margin:0 0 8px;font-size:28px}
+    header p{margin:0;opacity:.95}
+    main{
+      max-width:1100px;
+      margin:24px auto;
+      padding:0 16px 48px;
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:18px;
+    }
+    @media(max-width:900px){
+      main{grid-template-columns:1fr}
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px;
+      box-shadow:0 8px 28px rgba(15,23,42,.06);
+    }
+    h2{font-size:20px;margin:0 0 10px}
+    h3{font-size:16px;margin:18px 0 8px}
+    .video{
+      position:relative;
+      padding-bottom:56.25%;
+      height:0;
+      overflow:hidden;
+      border-radius:14px;
+      background:#111827;
+      margin-top:12px;
+    }
+    .video iframe{
+      position:absolute;top:0;left:0;width:100%;height:100%;
+      border:0;
+    }
+    .tabs{
+      display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;
+    }
+    button,.btn{
+      border:0;
+      background:var(--primary);
+      color:white;
+      padding:10px 14px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:650;
+      transition:.15s;
+      text-decoration:none;
+      display:inline-block;
+    }
+    button:hover,.btn:hover{background:var(--primary2);transform:translateY(-1px)}
+    button.secondary{background:#e5e7eb;color:#111827}
+    button.secondary:hover{background:#d1d5db}
+    button.good{background:var(--good)}
+    button.bad{background:var(--bad)}
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap:12px;
+    }
+    @media(max-width:700px){.grid{grid-template-columns:1fr}}
+    .word-card{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+      background:#fbfdff;
+    }
+    .word{
+      font-size:24px;
+      font-weight:800;
+      color:#1d4ed8;
+    }
+    .pos{
+      display:inline-block;
+      font-size:13px;
+      color:#fff;
+      background:#64748b;
+      padding:2px 8px;
+      border-radius:999px;
+      margin-left:6px;
+      vertical-align:middle;
+    }
+    .muted{color:var(--muted);font-size:14px}
+    .example{
+      margin-top:8px;
+      padding:10px;
+      background:#f3f4f6;
+      border-radius:10px;
+      font-size:14px;
+    }
+    .progress-wrap{
+      background:#e5e7eb;
+      border-radius:999px;
+      height:14px;
+      overflow:hidden;
+      margin:10px 0;
+    }
+    .progress{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,#22c55e,#2563eb);
+      transition:.3s;
+    }
+    textarea,input,select{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:11px 12px;
+      font-size:15px;
+      font-family:inherit;
+      background:#fff;
+    }
+    textarea{min-height:120px;resize:vertical}
+    .quiz-box{
+      padding:16px;
+      border-radius:14px;
+      background:#f8fafc;
+      border:1px solid var(--line);
+    }
+    .choices{
+      display:grid;
+      gap:8px;
+      margin-top:12px;
+    }
+    .choice{
+      text-align:left;
+      border-radius:12px;
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--line);
+    }
+    .choice:hover{background:#eff6ff}
+    .pill{
+      display:inline-block;
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:999px;
+      padding:4px 10px;
+      margin:4px 4px 0 0;
+      font-size:13px;
+    }
+    .plan li{margin-bottom:8px}
+    .footer-note{
+      font-size:13px;
+      color:var(--muted);
+      margin-top:14px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>高一英文單字學習 App</h1>
+  <p>看影片 → 學單字 → 造句 → 小測驗 → 每日複習</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. 影片學習區</h2>
+    <p class="muted">先看 3～5 分鐘影片，不要一次硬背太多。看到不會的字，貼到右側「我的單字本」。</p>
+    <div class="video">
+  <a href="https://www.youtube.com/watch?v=_5yHLs1KkWo&list=PLOEFfXYEzzCr3bF-se9FHlY6LTsHaz2tW"
+     target="_blank" rel="noopener noreferrer"
+     style="position:relative;display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;text-decoration:none;">
+    <img src="https://img.youtube.com/vi/_5yHLs1KkWo/hqdefault.jpg" alt="高中英文單字影片"
+         style="width:100%;height:100%;object-fit:cover;display:block;">
+    <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+      <span style="width:68px;height:48px;background:rgba(0,0,0,.7);border-radius:12px;display:flex;align-items:center;justify-content:center;">
+        <span style="border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;"></span>
+      </span>
+    </span>
+    <span style="position:absolute;bottom:8px;left:8px;color:#fff;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:4px;font-size:13px;">
+      ▶ 前往 YouTube 觀看影片
+    </span>
+  </a>
+</div>
+    <h3>今日學習流程</h3>
+    <ol class="plan">
+      <li>看影片 5 分鐘，只抓 10 個單字。</li>
+      <li>每個單字唸 3 次：英文 → 中文 → 英文。</li>
+      <li>選 3 個單字造簡單句。</li>
+      <li>做右側小測驗，錯的加入明天複習。</li>
+    </ol>
+
+    <h2>2. 高一基礎單字卡</h2>
+    <div class="tabs">
+      <button onclick="showSet('daily')">每日10字</button>
+      <button onclick="showSet('travel')" class="secondary">旅遊交通</button>
+      <button onclick="showSet('school')" class="secondary">校園生活</button>
+      <button onclick="speakCurrent()" class="secondary">朗讀目前單字</button>
+    </div>
+    <div class="progress-wrap"><div id="progress" class="progress"></div></div>
+    <p id="progressText" class="muted">完成度：0%</p>
+    <div id="wordList" class="grid"></div>
+  </section>
+
+  <aside class="card">
+    <h2>3. 單字小測驗</h2>
+    <div class="quiz-box">
+      <p class="muted">選出英文單字的中文意思。</p>
+      <div id="quizQuestion" class="word">loading...</div>
+      <div id="quizChoices" class="choices"></div>
+      <p id="quizResult"></p>
+      <button onclick="nextQuiz()">下一題</button>
+    </div>
+
+    <h2>4. 我的單字本</h2>
+    <p class="muted">可以把影片裡不會的字貼進來。格式建議：英文 - 中文 - 例句</p>
+    <textarea id="myWords" placeholder="例如：station - 車站 - I go to the station."></textarea>
+    <div class="tabs">
+      <button onclick="saveNotes()">儲存</button>
+      <button onclick="clearNotes()" class="secondary">清除</button>
+    </div>
+    <p id="saveStatus" class="muted"></p>
+
+    <h2>5. 造句練習</h2>
+    <label>選一個單字</label>
+    <select id="sentenceWord"></select>
+    <label>寫一句英文</label>
+    <input id="sentenceInput" placeholder="例如：I take the MRT to school." />
+    <div class="tabs">
+      <button onclick="checkSentence()">檢查</button>
+    </div>
+    <p id="sentenceFeedback"></p>
+
+    <h2>6. 七天讀書計畫</h2>
+    <div>
+      <span class="pill">Day 1：每日10字</span>
+      <span class="pill">Day 2：複習＋新10字</span>
+      <span class="pill">Day 3：造句5句</span>
+      <span class="pill">Day 4：聽影片跟讀</span>
+      <span class="pill">Day 5：小測驗</span>
+      <span class="pill">Day 6：錯字複習</span>
+      <span class="pill">Day 7：用英文自我介紹</span>
+    </div>
+    <p class="footer-note">提醒：這是可離線修改的單頁 App。若要精準對應影片每一課，請把影片下方單字或字幕貼入「我的單字本」。</p>
+  </aside>
+</main>
+
+<script>
+const data = {
+  daily: [
+    {w:"ability", pos:"n.", zh:"能力", ex:"English ability can improve with practice."},
+    {w:"active", pos:"adj.", zh:"主動的；活躍的", ex:"She is active in class."},
+    {w:"important", pos:"adj.", zh:"重要的", ex:"Vocabulary is important for reading."},
+    {w:"practice", pos:"v./n.", zh:"練習", ex:"I practice English every day."},
+    {w:"improve", pos:"v.", zh:"改善；進步", ex:"I want to improve my English."},
+    {w:"remember", pos:"v.", zh:"記得", ex:"Please remember this word."},
+    {w:"sentence", pos:"n.", zh:"句子", ex:"Make a sentence with this word."},
+    {w:"listen", pos:"v.", zh:"聽", ex:"Listen and repeat after the teacher."},
+    {w:"repeat", pos:"v.", zh:"重複", ex:"Repeat the word three times."},
+    {w:"confident", pos:"adj.", zh:"有信心的", ex:"I feel confident when I speak English."}
+  ],
+  travel: [
+    {w:"station", pos:"n.", zh:"車站", ex:"Where is the MRT station?"},
+    {w:"ticket", pos:"n.", zh:"票", ex:"I need to buy a ticket."},
+    {w:"platform", pos:"n.", zh:"月台", ex:"The train is on platform two."},
+    {w:"transfer", pos:"v./n.", zh:"轉乘", ex:"We need to transfer at Taipei Main Station."},
+    {w:"exit", pos:"n.", zh:"出口", ex:"Please go out from Exit 1."},
+    {w:"top up", pos:"phr.", zh:"加值", ex:"I want to top up my EasyCard."},
+    {w:"fare", pos:"n.", zh:"車資", ex:"How much is the fare?"},
+    {w:"map", pos:"n.", zh:"地圖", ex:"Can I see the map?"},
+    {w:"arrive", pos:"v.", zh:"抵達", ex:"We will arrive at ten."},
+    {w:"crowded", pos:"adj.", zh:"擁擠的", ex:"The train is crowded today."}
+  ],
+  school: [
+    {w:"classmate", pos:"n.", zh:"同學", ex:"My classmate helps me study."},
+    {w:"homework", pos:"n.", zh:"作業", ex:"I have English homework."},
+    {w:"exam", pos:"n.", zh:"考試", ex:"The exam is next week."},
+    {w:"grade", pos:"n.", zh:"年級；成績", ex:"I am in the first grade of senior high school."},
+    {w:"teacher", pos:"n.", zh:"老師", ex:"My teacher is kind."},
+    {w:"subject", pos:"n.", zh:"科目", ex:"English is my favorite subject."},
+    {w:"library", pos:"n.", zh:"圖書館", ex:"I study in the library."},
+    {w:"question", pos:"n.", zh:"問題", ex:"May I ask a question?"},
+    {w:"answer", pos:"n./v.", zh:"答案；回答", ex:"Please answer the question."},
+    {w:"review", pos:"v./n.", zh:"複習", ex:"I review ten words every morning."}
+  ]
+};
+
+let currentSet = "daily";
+let learned = JSON.parse(localStorage.getItem("learnedWords") || "{}");
+let quizPool = [];
+let quizAnswer = null;
+
+function renderWords(){
+  const list = document.getElementById("wordList");
+  const select = document.getElementById("sentenceWord");
+  list.innerHTML = "";
+  select.innerHTML = "";
+  data[currentSet].forEach((item, idx)=>{
+    const done = learned[item.w];
+    const div = document.createElement("div");
+    div.className = "word-card";
+    div.innerHTML = `
+      <div><span class="word">${item.w}</span><span class="pos">${item.pos}</span></div>
+      <div><b>中文：</b>${item.zh}</div>
+      <div class="example"><b>例句：</b>${item.ex}</div>
+      <div class="tabs">
+        <button class="${done ? 'good':'secondary'}" onclick="toggleLearned('${item.w}')">${done ? '已學會':'標記學會'}</button>
+        <button class="secondary" onclick="speak('${item.w}. ${item.ex.replaceAll("'","")}')">聽發音</button>
+      </div>
+    `;
+    list.appendChild(div);
+    const opt = document.createElement("option");
+    opt.value = item.w;
+    opt.textContent = item.w + "｜" + item.zh;
+    select.appendChild(opt);
+  });
+  updateProgress();
+  prepareQuiz();
+}
+
+function showSet(set){
+  currentSet = set;
+  renderWords();
+  nextQuiz();
+}
+
+function toggleLearned(word){
+  learned[word] = !learned[word];
+  localStorage.setItem("learnedWords", JSON.stringify(learned));
+  renderWords();
+}
+
+function updateProgress(){
+  const total = data[currentSet].length;
+  const done = data[currentSet].filter(x=>learned[x.w]).length;
+  const pct = Math.round(done/total*100);
+  document.getElementById("progress").style.width = pct + "%";
+  document.getElementById("progressText").textContent = `完成度：${pct}%（${done}/${total}）`;
+}
+
+function speak(text){
+  if(!("speechSynthesis" in window)){
+    alert("你的瀏覽器不支援朗讀功能。");
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+
+function speakCurrent(){
+  data[currentSet].forEach((x,i)=>{
+    setTimeout(()=>speak(`${x.w}. ${x.ex}`), i*1700);
+  });
+}
+
+function prepareQuiz(){
+  quizPool = data[currentSet];
+}
+
+function nextQuiz(){
+  const q = quizPool[Math.floor(Math.random()*quizPool.length)];
+  quizAnswer = q;
+  document.getElementById("quizQuestion").textContent = q.w;
+  const others = quizPool.filter(x=>x.w!==q.w).sort(()=>Math.random()-0.5).slice(0,3);
+  const choices = [q,...others].sort(()=>Math.random()-0.5);
+  const box = document.getElementById("quizChoices");
+  box.innerHTML = "";
+  choices.forEach(c=>{
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.textContent = c.zh;
+    b.onclick = ()=>answerQuiz(c.w === quizAnswer.w);
+    box.appendChild(b);
+  });
+  document.getElementById("quizResult").textContent = "";
+}
+
+function answerQuiz(ok){
+  const r = document.getElementById("quizResult");
+  if(ok){
+    r.innerHTML = "✅ 答對了！請跟讀一次：" + quizAnswer.w;
+    r.style.color = "var(--good)";
+    speak(quizAnswer.w);
+  }else{
+    r.innerHTML = `❌ 再試一次。正確答案是：${quizAnswer.zh}`;
+    r.style.color = "var(--bad)";
+  }
+}
+
+function saveNotes(){
+  localStorage.setItem("myEnglishWords", document.getElementById("myWords").value);
+  document.getElementById("saveStatus").textContent = "已儲存在這台電腦/手機的瀏覽器。";
+}
+function clearNotes(){
+  document.getElementById("myWords").value = "";
+  localStorage.removeItem("myEnglishWords");
+  document.getElementById("saveStatus").textContent = "已清除。";
+}
+
+function checkSentence(){
+  const word = document.getElementById("sentenceWord").value;
+  const s = document.getElementById("sentenceInput").value.trim();
+  const f = document.getElementById("sentenceFeedback");
+  if(!s){
+    f.textContent = "請先寫一句英文。";
+    f.style.color = "var(--warn)";
+    return;
+  }
+  if(!s.toLowerCase().includes(word.toLowerCase())){
+    f.textContent = `句子裡還沒有使用 ${word}，請試著放進去。`;
+    f.style.color = "var(--warn)";
+    return;
+  }
+  if(!/[.!?]$/.test(s)){
+    f.textContent = "很好！小提醒：英文句子最後通常要加句點、問號或驚嘆號。";
+    f.style.color = "var(--warn)";
+    return;
+  }
+  f.textContent = "✅ 很好！這是一個完整練習句。請大聲唸三次。";
+  f.style.color = "var(--good)";
+  speak(s);
+}
+
+document.getElementById("myWords").value = localStorage.getItem("myEnglishWords") || "";
+renderWords();
+nextQuiz();
+</script>
+</body>
+</html>
